@@ -1,47 +1,55 @@
-<!DOCTYPE html>
-<html lang="it">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RateKit — Indie Game Rating &amp; Badge Generator</title>
-  <meta name="description" content="Open-source self-declared rating questionnaire and SVG/PNG badge kit generator for indie games, with a public GitHub-backed catalog." />
-  <meta name="robots" content="index,follow,max-image-preview:large" />
-  <meta name="theme-color" content="#1b6b50" />
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
 
+  <title>RateKit — Indie Game Rating &amp; Badge Generator</title>
+  <meta name="description" content="Open-source self-declared content rating questionnaire and SVG/PNG badge kit generator for indie games, with a public GitHub-backed catalog." />
+  <meta name="keywords" content="indie game rating, content rating badge, PEGI alternative, ESRB alternative, SVG badge generator, open source game catalog, RateKit" />
+  <meta name="author" content="FL3R" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="color-scheme" content="light dark" />
+
+  <!-- Canonical & alternate locales -->
   <link rel="canonical" href="https://fl3r.github.io/ratekit/" />
-  <link rel="alternate" hreflang="it" href="https://fl3r.github.io/ratekit/" />
   <link rel="alternate" hreflang="en" href="https://fl3r.github.io/ratekit/" />
+  <link rel="alternate" hreflang="it" href="https://fl3r.github.io/ratekit/?lang=it" />
   <link rel="alternate" hreflang="x-default" href="https://fl3r.github.io/ratekit/" />
+
+  <!-- Icons & PWA/browser metadata -->
+  <link rel="icon" type="image/svg+xml" href="./assets/logo.svg" />
+  <link rel="apple-touch-icon" href="./assets/logo.svg" />
 
   <!-- Open Graph -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="RateKit" />
   <meta property="og:title" content="RateKit — Indie Game Rating &amp; Badge Generator" />
-  <meta property="og:description" content="Generate English SVG/PNG rating badges (.ZIP), JSON payloads, and submit your indie game to the public RateKit directory." />
+  <meta property="og:description" content="Open-source self-declared content rating questionnaire and SVG/PNG badge kit generator for indie games." />
   <meta property="og:url" content="https://fl3r.github.io/ratekit/" />
-  <meta property="og:locale" content="it_IT" />
-  <meta property="og:locale:alternate" content="en_US" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:locale:alternate" content="it_IT" />
+  <meta property="og:image" content="https://fl3r.github.io/ratekit/assets/logo.svg" />
 
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary" />
   <meta name="twitter:title" content="RateKit — Indie Game Rating &amp; Badge Generator" />
-  <meta name="twitter:description" content="Zero-dependency open rating system and badge kit for indie developers." />
+  <meta name="twitter:description" content="Self-declared rating questionnaire and downloadable SVG/PNG badge kit for indie games." />
+  <meta name="twitter:image" content="https://fl3r.github.io/ratekit/assets/logo.svg" />
 
+  <!-- Structured data -->
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
       "@type": "WebApplication",
       "name": "RateKit",
       "url": "https://fl3r.github.io/ratekit/",
-      "applicationCategory": "DeveloperApplication",
-      "operatingSystem": "Any (Web Browser)",
-      "inLanguage": ["it", "en"],
+      "description": "Open-source self-declared content rating questionnaire and SVG/PNG badge kit generator for indie games.",
+      "applicationCategory": "GameApplication",
+      "operatingSystem": "Any",
+      "inLanguage": ["en", "it"],
       "isAccessibleForFree": true,
-      "offers": {
-        "@type": "Offer",
-        "price": "0",
-        "priceCurrency": "EUR"
-      },
       "author": {
         "@type": "Person",
         "name": "FL3R",
@@ -50,6 +58,8 @@
     }
   </script>
 
+  <!-- Local font preload & stylesheet (zero external requests) -->
+  <link rel="preload" as="font" type="font/woff2" href="./assets/fonts/Inter-Variable.woff2" crossorigin />
   <link rel="stylesheet" href="./assets/styles.css" />
 </head>
 <body>
