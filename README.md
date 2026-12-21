@@ -33,7 +33,7 @@ Indie games, game-jam prototypes, open-source releases, and community mods rarel
 
 ## Architecture
 
-```text
+```
 ratekit/
 ├── index.html                   # Rating questionnaire & badge generator
 ├── directory.html               # Public catalog with URL filters & detail view
@@ -50,3 +50,20 @@ ratekit/
 └── .github/
     └── workflows/
         └── publish-game.yml     # Issue ("approved") -> data/games.json automation
+```
+
+## Publishing a Game to the Directory
+Open RateKit and fill in the game metadata and content questionnaire.
+Generate the rating, download the .ZIP badge kit if needed, and click Submit via GitHub Issue.
+Wait for maintainer review: once the approved label is added, the workflow appends/updates the entry in data/games.json and publishes it on GitHub Pages.
+
+## Disclaimer
+
+RateKit is an open, self-declared rating and descriptor utility—not a legal certification body. Developers are responsible for keeping ratings aligned with the actual build they distribute.
+
+## Author & Support
+Author: Armando "FL3R" Fiore
+
+Support: Ko-fi · PayPal
+
+License: MIT
