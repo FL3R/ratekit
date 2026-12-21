@@ -192,8 +192,8 @@ document.getElementById("downloadKitBtn").addEventListener("click", async () => 
   const svgs = [
     ["svg/ratekit-mini-light.svg", buildMiniSvg(finalTier, title, "light")],
     ["svg/ratekit-mini-dark.svg",  buildMiniSvg(finalTier, title, "dark")],
-    ["svg/ratekit-full-light.svg", buildFullSvg(finalTier, activeDescriptors, title, genre, version, "light")],
-    ["svg/ratekit-full-dark.svg",  buildFullSvg(finalTier, activeDescriptors, title, genre, version, "dark")]
+    ["svg/ratekit-full-light.svg", buildFullSvg(finalTier, activeDescriptors, title, genre, "light")],
+    ["svg/ratekit-full-dark.svg",  buildFullSvg(finalTier, activeDescriptors, title, genre, "dark")]
   ];
   const pngs = await Promise.all(svgs.map(([, s]) => svgToPngBytes(s, 2)));
   const readme = `RATEKIT ASSET KIT\r\nID: ${payload.ratingId}\r\nTitle: ${payload.game.title}\r\nRating: ${payload.rating.code}\r\n`;
