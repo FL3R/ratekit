@@ -1,19 +1,43 @@
 import { RATEKIT_CONFIG, UI, RATING_TIERS, GENRES, CATEGORIES } from "./config.js";
 import { buildMiniSvg, buildFullSvg, svgToPngBytes, createZipBlob, escapeHtml, slugify } from "./badges.js";
 
-// Wire external links configured in config.js (repository, support, and donations).
+// Wire external links configured in config.js.
 document.getElementById("kofiTopLink").href = RATEKIT_CONFIG.kofiUrl;
 document.getElementById("kofiFooterLink").href = RATEKIT_CONFIG.kofiUrl;
 document.getElementById("paypalFooterLink").href = RATEKIT_CONFIG.paypalUrl;
 document.getElementById("repoFooterLink").href = `https://github.com/${RATEKIT_CONFIG.repo}`;
 
-// Initial UI state: persisted language in localStorage (fallback to browser locale).
-let lang = localStorage.getItem("ratekit_lang") || ((navigator.language || "it").startsWith("it") ? "it" : "en");
+// Resolve initial locale: explicit ?lang= query param -> localStorage -> English default.
+function resolveInitialLang() {
+  const param = new URLSearchParams(window.location.search).get("lang");
+  if (param === "en" || param === "it") {
+    localStorage.setItem("ratekit_lang", param);
+    return param;
+  }
+  const saved = localStorage.getItem("ratekit_lang");
+  return saved === "en" || saved === "it" ? saved : "en";
+}
+
+let lang = resolveInitialLang();
 let badgeMode = "mini";
 let badgeTheme = "light";
 let lastCalculation = null;
 
-// Show a brief non-blocking toast notification in the bottom-right corner.
+// Inline SVG flags for cross-platform rendering without emoji inconsistencies.
+const FLAGS = {
+  en: `<svg viewBox="0 0 24 16" width="18" height="12" aria-hidden="true"><rect width="24" height="16" fill="#012169"/><path d="M0 0L24 16M24 0L0 16" stroke="#fff" stroke-width="3.2"/><path d="M0 0L24 16M24 0L0 16" stroke="#C8102E" stroke-width="1.6"/><path d="M12 0V16M0 8H24" stroke="#fff" stroke-width="5.2"/><path d="M12 0V16M0 8H24" stroke="#C8102E" stroke-width="3"/></svg>`,
+  it: `<svg viewBox="0 0 24 16" width="18" height="12" aria-hidden="true"><rect width="8" height="16" x="0" fill="#009246"/><rect width="8" height="16" x="8" fill="#fff"/><rect width="8" height="16" x="16" fill="#CE2B37"/></svg>`
+};
+
+// Lightweight inline category icons with shield fallback.
+const CATEGORY_ICONS = {
+  violence:   `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l7 4v5c0 5-3.5 8-7 9-3.5-1-7-4-7-9V7l7-4z"/></svg>`,
+  language:   `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`,
+  fear:       `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1"/><circle cx="15" cy="10" r="1"/><path d="M8 16c1.2-1.5 6.8-1.5 8 0"/></svg>`,
+  substances: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6v4l3 10a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2l3-10V3z"/></svg>`,
+  online:     `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>`
+};
+
 function showToast(msg) {
   const toast = document.getElementById("toast");
   toast.textContent = msg;
@@ -21,7 +45,6 @@ function showToast(msg) {
   setTimeout(() => toast.classList.remove("show"), 1800);
 }
 
-// Trigger a browser file download from a generated Blob.
 function triggerDownload(blob, filename) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
@@ -31,7 +54,6 @@ function triggerDownload(blob, filename) {
   URL.revokeObjectURL(url);
 }
 
-// Compute a hex-encoded SHA-256 digest using Web Crypto (zero external dependencies).
 async function sha256Hex(input) {
   const bytes = new TextEncoder().encode(input);
   const digest = await crypto.subtle.digest("SHA-256", bytes);
@@ -40,7 +62,6 @@ async function sha256Hex(input) {
     .join("");
 }
 
-// Serialize core payload fields deterministically to verify payload integrity.
 function canonicalPayloadForHash(payload) {
   return JSON.stringify({
     schema: payload.schema,
@@ -51,12 +72,12 @@ function canonicalPayloadForHash(payload) {
   });
 }
 
-// Render questionnaire category cards from CATEGORIES in config.js.
 function renderForm(savedChoices = {}) {
   const t = UI[lang];
   document.getElementById("ratingForm").innerHTML = CATEGORIES.map((cat) => {
     const capTier = RATING_TIERS[cat.maxLevel];
     const catPanelId = `help-cat-${cat.id}`;
+    const catIcon = CATEGORY_ICONS[cat.id] || CATEGORY_ICONS.violence;
 
     const optionsHtml = cat.options.map((opt) => {
       const val = savedChoices[cat.id] !== undefined ? Number(savedChoices[cat.id]) : 0;
@@ -71,6 +92,7 @@ function renderForm(savedChoices = {}) {
     return `<section class="card">
       <div class="card-header">
         <span class="title-with-help">
+          <span class="cat-icon" aria-hidden="true">${catIcon}</span>
           <h2 class="card-title">${escapeHtml(cat[lang].name)}</h2>
           <button type="button" class="help-btn" data-help="${catPanelId}" aria-expanded="false">?</button>
         </span>
@@ -81,7 +103,6 @@ function renderForm(savedChoices = {}) {
     </section>`;
   }).join("");
 
-  // Toggle category help panels when clicking the "?" buttons.
   document.querySelectorAll(".help-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       const panel = document.getElementById(btn.dataset.help);
@@ -90,9 +111,9 @@ function renderForm(savedChoices = {}) {
   });
 }
 
-// Update UI strings, placeholders, genre options, and SEO metadata for the active locale.
 function applyI18n() {
   const t = UI[lang];
+  const nextLang = lang === "en" ? "it" : "en";
   document.documentElement.lang = lang;
 
   document.title = lang === "it"
@@ -106,7 +127,11 @@ function applyI18n() {
       : "Open-source self-declared rating questionnaire and SVG/PNG badge kit generator for indie games, with a public GitHub-backed catalog.";
   }
 
-  document.getElementById("langToggle").textContent = lang === "it" ? "EN" : "IT";
+  const langBtn = document.getElementById("langToggle");
+  document.getElementById("langFlag").innerHTML = FLAGS[nextLang];
+  document.getElementById("langLabel").textContent = nextLang.toUpperCase();
+  langBtn.setAttribute("aria-pressed", String(lang === "it"));
+
   document.querySelectorAll("[data-i18n]").forEach((el) => {
     if (t[el.dataset.i18n]) el.textContent = t[el.dataset.i18n];
   });
@@ -114,13 +139,11 @@ function applyI18n() {
     if (t[el.dataset.i18nPh]) el.placeholder = t[el.dataset.i18nPh];
   });
 
-  // Rebuild genre select options while keeping the current selection.
   const genreSel = document.getElementById("gameGenre");
   const cur = genreSel.value;
   genreSel.innerHTML = `<option value="" ${!cur ? "selected" : ""} disabled>${t.selectGenre}</option>` +
     GENRES.map((g) => `<option value="${g.value}" ${cur === g.value ? "selected" : ""}>${g[lang]}</option>`).join("");
 
-  // Preserve selected answers across language toggles.
   const saved = {};
   CATEGORIES.forEach((c) => {
     const el = document.querySelector(`input[name="${c.id}"]:checked`);
@@ -131,7 +154,6 @@ function applyI18n() {
   if (lastCalculation) updateResultText();
 }
 
-// Return the active SVG markup (always in English, without version text on the badge).
 function getCurrentSvg() {
   const { title, genre, finalTier, activeDescriptors } = lastCalculation;
   return badgeMode === "mini"
@@ -139,7 +161,6 @@ function getCurrentSvg() {
     : buildFullSvg(finalTier, activeDescriptors, title, genre, badgeTheme);
 }
 
-// Update result heading, summary, and descriptor chips.
 function updateResultText() {
   const t = UI[lang];
   const { ratingId, genre, finalTier, peakLevel, title, activeDescriptors } = lastCalculation;
@@ -152,10 +173,9 @@ function updateResultText() {
     : `<span class="descriptor-chip">${t.noDesc}</span>`;
 }
 
-// Refresh preview stage styling, SVG output, and embeddable HTML snippet.
 function updateBadgePreview() {
   if (!lastCalculation) return;
-  const { title, genre, ratingId, finalTier } = lastCalculation;
+  const { genre, ratingId, finalTier } = lastCalculation;
   const svg = getCurrentSvg();
 
   document.getElementById("badgeContainer").innerHTML = svg;
@@ -167,7 +187,6 @@ function updateBadgePreview() {
     `<div data-ratekit="${finalTier.code}" data-rating-id="${ratingId}" data-genre="${escapeHtml(genre)}" data-variant="${badgeMode}-${badgeTheme}">\n  <strong>Rating: ${finalTier.code}</strong> — RATEKIT\n</div>`;
 }
 
-// Validate inputs, apply Peak Rule, compute deterministic ID + SHA-256 digest, and render output.
 async function calculateRating() {
   const t = UI[lang];
   const title = document.getElementById("gameTitle").value.trim();
@@ -227,7 +246,6 @@ async function calculateRating() {
       descriptors: activeDescriptors.map((d) => d.name)
     },
     categories: categoryLevels,
-    // Canonical digest to detect post-generation edits to the JSON payload.
     verification: {
       method: "sha256-canonical-v1",
       payloadSha256: ""
@@ -249,10 +267,8 @@ async function calculateRating() {
   box.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
-// --- UI Event Listeners ---
-
 document.getElementById("langToggle").addEventListener("click", () => {
-  lang = lang === "it" ? "en" : "it";
+  lang = lang === "en" ? "it" : "en";
   localStorage.setItem("ratekit_lang", lang);
   applyI18n();
 });
@@ -304,7 +320,6 @@ document.getElementById("resetBtn").addEventListener("click", () => {
   document.getElementById("resultBox").classList.remove("visible");
 });
 
-// Build and download the full asset ZIP (4 SVGs + 4 2x PNGs + JSON + README.txt).
 document.getElementById("downloadKitBtn").addEventListener("click", async () => {
   if (!lastCalculation) return;
   const { title, genre, finalTier, activeDescriptors, payload } = lastCalculation;
@@ -355,7 +370,6 @@ document.querySelectorAll(".mini-copy").forEach((btn) => {
   });
 });
 
-// Open a pre-filled GitHub Issue containing the JSON payload for moderation.
 document.getElementById("submitDbBtn").addEventListener("click", () => {
   if (!lastCalculation || lastCalculation.payload._hp) return;
   const t = UI[lang];
@@ -375,5 +389,4 @@ document.getElementById("submitDbBtn").addEventListener("click", () => {
   statusEl.classList.add("visible");
 });
 
-// Initial boot.
 applyI18n();
