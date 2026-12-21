@@ -64,6 +64,4 @@ RateKit is an open, self-declared rating and descriptor utility—not a legal ce
 ## Author & Support
 Author: Armando "FL3R" Fiore
 
-Support: Ko-fi · PayPal
-
-License: MIT
+[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/Z8R72CUOZ3)
