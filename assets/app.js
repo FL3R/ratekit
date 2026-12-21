@@ -164,13 +164,23 @@ function getCurrentSvg() {
 function updateResultText() {
   const t = UI[lang];
   const { ratingId, genre, finalTier, peakLevel, title, activeDescriptors } = lastCalculation;
+  const descriptorsEl = document.getElementById("descriptorsList");
+
   document.getElementById("ratingIdBadge").textContent = `ID: ${ratingId}`;
   document.getElementById("ratingGenreBadge").textContent = `${lang === "it" ? "Genere" : "Genre"}: ${genre}`;
   document.getElementById("ratingHeading").textContent = `Rating: ${finalTier.code} — ${lang === "it" ? finalTier.labelIt : finalTier.labelEn}`;
   document.getElementById("ratingSummary").textContent = t.summaryTpl(peakLevel, title, genre);
-  document.getElementById("descriptorsList").innerHTML = activeDescriptors.length
-    ? activeDescriptors.map((d) => `<span class="descriptor-chip">${escapeHtml(d.name)}</span>`).join("")
-    : `<span class="descriptor-chip">${t.noDesc}</span>`;
+
+  // Hide descriptor chips when no content descriptors apply.
+  if (activeDescriptors.length) {
+    descriptorsEl.innerHTML = activeDescriptors
+      .map((d) => `<span class="descriptor-chip">${escapeHtml(d.name)}</span>`)
+      .join("");
+    descriptorsEl.hidden = false;
+  } else {
+    descriptorsEl.innerHTML = "";
+    descriptorsEl.hidden = true;
+  }
 }
 
 function updateBadgePreview() {
