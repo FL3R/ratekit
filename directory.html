@@ -1,89 +1,94 @@
-<!DOCTYPE html>
-<html lang="it">
+<!doctype html>
+<html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RateKit — Public Indie Game Rating Directory</title>
-  <meta name="description" content="Browse self-declared indie game ratings, content descriptors, supported platforms, and store links in the public RateKit catalog." />
-  <meta name="robots" content="index,follow,max-image-preview:large" />
-  <meta name="theme-color" content="#1b6b50" />
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
 
+  <title>RateKit Directory — Verified Indie Game Ratings</title>
+  <meta name="description" content="Public catalog of indie games rated with RateKit, including rating tiers, content descriptors, and SHA-256 verification metadata." />
+  <meta name="keywords" content="RateKit directory, indie game ratings catalog, game content ratings, verified badges, FL3R" />
+  <meta name="author" content="FL3R" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="color-scheme" content="light dark" />
+
+  <!-- Canonical & alternate locales -->
   <link rel="canonical" href="https://fl3r.github.io/ratekit/directory.html" />
-  <link rel="alternate" hreflang="it" href="https://fl3r.github.io/ratekit/directory.html" />
   <link rel="alternate" hreflang="en" href="https://fl3r.github.io/ratekit/directory.html" />
+  <link rel="alternate" hreflang="it" href="https://fl3r.github.io/ratekit/directory.html?lang=it" />
   <link rel="alternate" hreflang="x-default" href="https://fl3r.github.io/ratekit/directory.html" />
+
+  <!-- Icons -->
+  <link rel="icon" type="image/svg+xml" href="./assets/logo.svg" />
+  <link rel="apple-touch-icon" href="./assets/logo.svg" />
 
   <!-- Open Graph -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="RateKit" />
-  <meta property="og:title" content="RateKit — Public Indie Game Rating Directory" />
-  <meta property="og:description" content="Filter rated indie games by age tier (ALL to 18+), genre, studio, or RateKit ID." />
+  <meta property="og:title" content="RateKit Directory — Verified Indie Game Ratings" />
+  <meta property="og:description" content="Browse published indie game ratings and descriptors backed by GitHub Issues and SHA-256 digests." />
   <meta property="og:url" content="https://fl3r.github.io/ratekit/directory.html" />
-  <meta property="og:locale" content="it_IT" />
-  <meta property="og:locale:alternate" content="en_US" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:locale:alternate" content="it_IT" />
+  <meta property="og:image" content="https://fl3r.github.io/ratekit/assets/logo.svg" />
 
-  <!-- Twitter Card -->
-  <meta name="twitter:card" content="summary" />
-  <meta name="twitter:title" content="RateKit — Public Indie Game Rating Directory" />
-  <meta name="twitter:description" content="Public catalog of open, self-declared indie game ratings." />
-
-  <script type="application/ld+json" id="directorySchema">
-    {
-      "@context": "https://schema.org",
-      "@type": "CollectionPage",
-      "name": "RateKit Directory",
-      "url": "https://fl3r.github.io/ratekit/directory.html",
-      "isPartOf": {
-        "@type": "WebSite",
-        "name": "RateKit",
-        "url": "https://fl3r.github.io/ratekit/"
-      }
-    }
-  </script>
-
+  <!-- Local font preload & stylesheet (zero external requests) -->
+  <link rel="preload" as="font" type="font/woff2" href="./assets/fonts/Inter-Variable.woff2" crossorigin />
   <link rel="stylesheet" href="./assets/styles.css" />
 </head>
 <body>
-  <div class="wrap">
-    <header>
-      <div>
-        <h1 id="h1">Catalogo RateKit</h1>
-        <p class="meta" id="sub"></p>
-      </div>
-      <nav class="nav" aria-label="Directory navigation">
-        <button type="button" class="lang-btn" id="langToggle" aria-label="Switch language">EN</button>
-        <a class="btn" href="./index.html" id="addBtn"></a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html">
+        <img src="./assets/logo.svg" alt="RateKit logo" class="brand-logo" width="28" height="28" />
+        <span>RateKit</span>
+      </a>
+
+      <nav class="nav-actions" aria-label="Primary navigation">
+        <a class="nav-link" href="./index.html" data-i18n="navGenerator">Generator</a>
+        <a class="nav-link active" href="./directory.html" data-i18n="navDirectory">Directory</a>
+        <a class="nav-link" id="kofiTopLink" href="https://ko-fi.com/fl3rdev" target="_blank" rel="noopener noreferrer">Ko-fi</a>
+        <button type="button" id="langToggle" class="lang-switch" aria-label="Switch language" aria-pressed="false">
+          <span class="lang-flag" id="langFlag" aria-hidden="true"></span>
+          <span id="langLabel">IT</span>
+        </button>
       </nav>
-    </header>
+    </div>
+  </header>
 
-    <main id="mainContent">
-      <section class="filters" aria-label="Filter catalog">
-        <input id="q" type="search" autocomplete="off" />
-        <select id="tierFilter" aria-label="Filter by age rating">
-          <option value="" id="optAllTiers"></option>
-          <option value="ALL">ALL</option>
-          <option value="7+">7+</option>
-          <option value="12+">12+</option>
-          <option value="16+">16+</option>
-          <option value="18+">18+</option>
+  <main class="container">
+    <section class="hero">
+      <h1 data-i18n="dirTitle">RateKit Directory</h1>
+      <p class="lead" data-i18n="dirLead">Published indie game ratings from approved GitHub submissions.</p>
+
+      <div class="filters">
+        <input id="searchInput" type="search" placeholder="Search title, developer, or RK-ID..." data-i18n-ph="searchPh" />
+        <select id="tierFilter" aria-label="Filter by rating tier">
+          <option value="" data-i18n="allTiers">All ratings</option>
+          <option value="E">E</option>
+          <option value="E10+">E10+</option>
+          <option value="T">T</option>
+          <option value="M">M</option>
+          <option value="A">A</option>
         </select>
-        <select id="genreFilter" aria-label="Filter by genre">
-          <option value=""></option>
-        </select>
-      </section>
-
-      <div id="grid" class="grid" aria-live="polite"></div>
-    </main>
-
-    <footer>
-      <div id="footerText">RateKit — Open indie game rating catalog.</div>
-      <div class="support-links">
-        <a href="https://github.com/FL3R/ratekit" target="_blank" rel="noopener noreferrer">GitHub</a>
-        <a href="https://ko-fi.com/fl3r" target="_blank" rel="noopener noreferrer">Ko-fi</a>
-        <a href="https://www.paypal.me/fl3r" target="_blank" rel="noopener noreferrer">PayPal</a>
       </div>
-    </footer>
-  </div>
+    </section>
+
+    <section id="grid" class="directory-grid" aria-live="polite"></section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <span data-i18n="footerNote">Self-declared open rating system for indie games.</span>
+      <div class="footer-links">
+        <a id="repoFooterLink" href="https://github.com/FL3R/ratekit" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a id="kofiFooterLink" href="https://ko-fi.com/fl3rdev" target="_blank" rel="noopener noreferrer">Ko-fi</a>
+        <a id="paypalFooterLink" href="https://paypal.me/fl3rdev" target="_blank" rel="noopener noreferrer">PayPal</a>
+      </div>
+    </div>
+  </footer>
 
   <script type="module" src="./assets/directory.js"></script>
 </body>
