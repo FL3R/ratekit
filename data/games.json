@@ -1,1 +1,30 @@
-[]
+[
+  {
+    "ratingId": "RK-2026-9856",
+    "title": "Win the Game - Redux",
+    "genre": "Adventure & Puzzle",
+    "developer": "Armando \"FL3R\" Fiore",
+    "publisher": null,
+    "version": "1.0",
+    "storeUrl": null,
+    "sourceUrl": "https://github.com/FL3R/win-the-game-redux",
+    "platforms": [
+      "Windows"
+    ],
+    "notes": null,
+    "rating": {
+      "code": "16+",
+      "level": 3,
+      "label": "Intense (16+)",
+      "descriptors": [
+        "Violence",
+        "Fear / Horror",
+        "Language",
+        "Sexual Content"
+      ]
+    },
+    "submittedBy": "FL3R",
+    "issueNumber": 1,
+    "updatedAt": "2026-12-21T18:34:35.957Z"
+  }
+]
