@@ -1,6 +1,6 @@
 export const RATEKIT_CONFIG = {
   repo: "FL3R/ratekit",
-  kofiUrl: "https://ko-fi.com/fl3r",
+  kofiUrl: "https://ko-fi.com/fl3rdev",
   paypalUrl: "https://www.paypal.me/fl3r"
 };
 
