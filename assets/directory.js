@@ -36,8 +36,7 @@ const DIR_UI = {
     footerNote: "Self-declared open rating system for indie games.",
     empty: "No games match the current filter.",
     loadError: "Unable to load data/games.json.",
-    verified: "Verified",
-    noDescriptors: "No content descriptors"
+    verified: "Verified"
   },
   it: {
     navGenerator: "Generatore",
@@ -49,10 +48,19 @@ const DIR_UI = {
     footerNote: "Sistema aperto di autodichiarazione per giochi indie.",
     empty: "Nessun gioco corrisponde ai filtri.",
     loadError: "Impossibile caricare data/games.json.",
-    verified: "Verificato",
-    noDescriptors: "Nessun descrittore"
+    verified: "Verificato"
   }
 };
+
+function isSafeHttpUrl(url) {
+  if (!url) return false;
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === "https:" || parsed.protocol === "http:";
+  } catch {
+    return false;
+  }
+}
 
 function applyDirI18n() {
   const t = DIR_UI[lang];
@@ -93,17 +101,23 @@ function renderGrid() {
 
   grid.innerHTML = filtered.map((g) => {
     const code = g.rating?.code || "E";
-    const desc = Array.isArray(g.rating?.descriptors) && g.rating.descriptors.length
-      ? g.rating.descriptors.map((d) => `<span class="descriptor-chip">${escapeHtml(d)}</span>`).join("")
-      : `<span class="muted">${escapeHtml(t.noDescriptors)}</span>`;
+
+    // Omit descriptor markup completely when none apply.
+    const descriptorsHtml = Array.isArray(g.rating?.descriptors) && g.rating.descriptors.length
+      ? `<div class="descriptors">${g.rating.descriptors.map((d) => `<span class="descriptor-chip">${escapeHtml(d)}</span>`).join("")}</div>`
+      : "";
 
     const issueNo = g.verification?.issueNumber;
     const verifiedHtml = issueNo
       ? `<span class="verified-pill">${escapeHtml(t.verified)} · #${escapeHtml(String(issueNo))}</span>`
       : "";
 
-    const storeLink = g.storeUrl
+    const storeLink = isSafeHttpUrl(g.storeUrl)
       ? `<a href="${escapeHtml(g.storeUrl)}" target="_blank" rel="noopener noreferrer">Store</a>`
+      : "";
+
+    const footerHtml = verifiedHtml || storeLink
+      ? `<div class="card-footer">${verifiedHtml}${storeLink}</div>`
       : "";
 
     return `<article class="game-card">
@@ -113,8 +127,8 @@ function renderGrid() {
       </div>
       <div class="muted">${escapeHtml(g.ratingId || "")} · ${escapeHtml(g.genre || "")}</div>
       ${g.developer ? `<div class="muted">${escapeHtml(g.developer)}</div>` : ""}
-      <div class="descriptors">${desc}</div>
-      <div class="card-footer">${verifiedHtml}${storeLink}</div>
+      ${descriptorsHtml}
+      ${footerHtml}
     </article>`;
   }).join("");
 }
