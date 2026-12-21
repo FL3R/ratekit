@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RateKit — Indie Game Rating &amp; Badge Generator</title>
+  <meta name="description" content="Open-source self-declared rating questionnaire and SVG/PNG badge kit generator for indie games, with a public GitHub-backed catalog." />
+  <meta name="robots" content="index,follow,max-image-preview:large" />
+  <meta name="theme-color" content="#1b6b50" />
+
+  <link rel="canonical" href="https://fl3r.github.io/ratekit/" />
+  <link rel="alternate" hreflang="it" href="https://fl3r.github.io/ratekit/" />
+  <link rel="alternate" hreflang="en" href="https://fl3r.github.io/ratekit/" />
+  <link rel="alternate" hreflang="x-default" href="https://fl3r.github.io/ratekit/" />
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="RateKit" />
+  <meta property="og:title" content="RateKit — Indie Game Rating &amp; Badge Generator" />
+  <meta property="og:description" content="Generate English SVG/PNG rating badges (.ZIP), JSON payloads, and submit your indie game to the public RateKit directory." />
+  <meta property="og:url" content="https://fl3r.github.io/ratekit/" />
+  <meta property="og:locale" content="it_IT" />
+  <meta property="og:locale:alternate" content="en_US" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="RateKit — Indie Game Rating &amp; Badge Generator" />
+  <meta name="twitter:description" content="Zero-dependency open rating system and badge kit for indie developers." />
+
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "RateKit",
+      "url": "https://fl3r.github.io/ratekit/",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "Any (Web Browser)",
+      "inLanguage": ["it", "en"],
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "EUR"
+      },
+      "author": {
+        "@type": "Person",
+        "name": "FL3R",
+        "url": "https://github.com/FL3R"
+      }
+    }
+  </script>
+
+  <link rel="stylesheet" href="./assets/styles.css" />
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <div class="brand-row">
+          <div class="brand-mark" aria-hidden="true">RK</div>
+          <span class="pill" data-i18n="pill">RateKit • Open Source</span>
+        </div>
+        <h1 data-i18n="h1">Questionario di Classificazione Gioco</h1>
+        <p class="subtitle" data-i18n="subtitle"></p>
+      </div>
+      <nav class="header-nav" aria-label="Primary navigation">
+        <button type="button" class="lang-btn" id="langToggle" aria-label="Switch language">EN</button>
+        <a class="nav-link" href="./directory.html" data-i18n="navCatalog"></a>
+        <a class="nav-link primary" id="kofiTopLink" href="https://ko-fi.com/fl3r" target="_blank" rel="noopener noreferrer" data-i18n="navSupport"></a>
+      </nav>
+    </header>
+
+    <main id="mainContent">
+      <section class="card" aria-labelledby="gameDataHeading">
+        <div class="card-header">
+          <h2 class="card-title" id="gameDataHeading" data-i18n="gameDataTitle"></h2>
+          <span class="cap-note" data-i18n="requiredNote"></span>
+        </div>
+        <div class="meta-grid">
+          <label class="field">
+            <span data-i18n="lblTitle"></span>
+            <input type="text" id="gameTitle" data-i18n-ph="phTitle" required />
+          </label>
+          <label class="field">
+            <span data-i18n="lblGenre"></span>
+            <select id="gameGenre" required></select>
+          </label>
+          <label class="field">
+            <span data-i18n="lblDev"></span>
+            <input type="text" id="gameDev" placeholder="FL3R" />
+          </label>
+          <label class="field">
+            <span data-i18n="lblVersion"></span>
+            <input type="text" id="gameVersion" value="1.0" />
+          </label>
+        </div>
+        <div class="meta-grid" style="margin-top:13px;">
+          <label class="field">
+            <span data-i18n="lblStore"></span>
+            <input type="url" id="gameStoreUrl" placeholder="https://..." />
+          </label>
+        </div>
+
+        <details class="optional-box" open>
+          <summary data-i18n="optSummary"></summary>
+          <div class="optional-body">
+            <div class="meta-grid">
+              <label class="field"><span data-i18n="lblPublisher"></span><input type="text" id="gamePublisher" /></label>
+              <label class="field"><span data-i18n="lblSource"></span><input type="url" id="gameSourceUrl" placeholder="https://github.com/..." /></label>
+              <label class="field"><span data-i18n="lblContact"></span><input type="email" id="gameContact" placeholder="dev@example.com" /></label>
+            </div>
+            <div>
+              <span class="field" style="margin-bottom:6px;" data-i18n="lblPlatforms"></span>
+              <div class="platforms-group" id="platformsGroup">
+                <label class="platform-chip"><input type="checkbox" value="Windows" /> Windows</label>
+                <label class="platform-chip"><input type="checkbox" value="Linux" /> Linux</label>
+                <label class="platform-chip"><input type="checkbox" value="macOS" /> macOS</label>
+                <label class="platform-chip"><input type="checkbox" value="Web" /> Web</label>
+                <label class="platform-chip"><input type="checkbox" value="Android" /> Android</label>
+                <label class="platform-chip"><input type="checkbox" value="iOS" /> iOS</label>
+                <label class="platform-chip"><input type="checkbox" value="Console" /> Console</label>
+              </div>
+            </div>
+            <label class="field"><span data-i18n="lblNotes"></span><textarea class="notes-input" id="gameNotes"></textarea></label>
+          </div>
+        </details>
+
+        <div class="hp-field" aria-hidden="true"><input type="text" id="websiteConfirm" tabindex="-1" autocomplete="off" /></div>
+        <label class="declare-row">
+          <input type="checkbox" id="selfDeclareCheck" checked />
+          <span data-i18n="declareText"></span>
+        </label>
+      </section>
+
+      <form id="ratingForm" aria-label="Content rating questionnaire"></form>
+
+      <div class="actions">
+        <button type="button" class="btn-primary" id="calcBtn" data-i18n="calcBtn"></button>
+        <button type="button" class="btn-secondary" id="resetBtn" data-i18n="resetBtn"></button>
+      </div>
+
+      <section class="card result-box" id="resultBox" aria-live="polite">
+        <div class="controls-row">
+          <div class="segmented" role="group" aria-label="Badge layout">
+            <button type="button" class="seg-btn active" id="modeMiniBtn" data-i18n="modeMini"></button>
+            <button type="button" class="seg-btn" id="modeFullBtn" data-i18n="modeFull"></button>
+          </div>
+          <div class="segmented" role="group" aria-label="Badge theme">
+            <button type="button" class="seg-btn active" id="themeLightBtn" data-i18n="themeLight"></button>
+            <button type="button" class="seg-btn" id="themeDarkBtn" data-i18n="themeDark"></button>
+          </div>
+        </div>
+
+        <div class="preview-stage" id="previewStage">
+          <div id="badgeContainer"></div>
+          <div class="stage-info">
+            <div class="meta-pills-row">
+              <span class="rating-id-badge" id="ratingIdBadge"></span>
+              <span class="genre-badge" id="ratingGenreBadge"></span>
+            </div>
+            <h2 class="card-title" id="ratingHeading"></h2>
+            <p class="subtitle" id="ratingSummary"></p>
+            <div class="descriptors" id="descriptorsList"></div>
+          </div>
+        </div>
+
+        <div class="kit-banner">
+          <div><h3 data-i18n="kitTitle"></h3><p data-i18n="kitSub"></p></div>
+          <button type="button" class="btn-primary" id="downloadKitBtn" data-i18n="kitBtn"></button>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn-secondary" id="downloadSingleSvgBtn" data-i18n="dlSvg"></button>
+          <button type="button" class="btn-secondary" id="downloadSinglePngBtn" data-i18n="dlPng"></button>
+        </div>
+
+        <div class="output-block">
+          <div class="output-header"><label for="svgCodeOutput" data-i18n="outSvg"></label><button type="button" class="btn-secondary mini-copy" data-target="svgCodeOutput" data-i18n="copySvg"></button></div>
+          <textarea class="code-out" id="svgCodeOutput" readonly></textarea>
+        </div>
+        <div class="output-block">
+          <div class="output-header"><label for="htmlCodeOutput" data-i18n="outHtml"></label><button type="button" class="btn-secondary mini-copy" data-target="htmlCodeOutput" data-i18n="copyHtml"></button></div>
+          <textarea class="code-out" id="htmlCodeOutput" readonly></textarea>
+        </div>
+        <div class="output-block">
+          <div class="output-header"><label for="jsonOutput" data-i18n="outJson"></label><button type="button" class="btn-secondary mini-copy" data-target="jsonOutput" data-i18n="copyJson"></button></div>
+          <textarea class="code-out" id="jsonOutput" readonly></textarea>
+        </div>
+
+        <div class="submit-db-box">
+          <div><h3 data-i18n="submitTitle"></h3><p data-i18n="submitSub"></p></div>
+          <button type="button" class="btn-primary" id="submitDbBtn" data-i18n="submitBtn"></button>
+          <div class="submit-status" id="submitStatus"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div data-i18n="footerText"></div>
+      <div class="support-links">
+        <a id="repoFooterLink" href="https://github.com/FL3R/ratekit" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a id="kofiFooterLink" href="https://ko-fi.com/fl3r" target="_blank" rel="noopener noreferrer">Ko-fi</a>
+        <a id="paypalFooterLink" href="https://www.paypal.me/fl3r" target="_blank" rel="noopener noreferrer">PayPal</a>
+      </div>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="./assets/app.js"></script>
+</body>
+</html>
