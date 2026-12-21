@@ -25,7 +25,7 @@ export function buildMiniSvg(tier, title, theme = "light") {
 </svg>`.trim();
 }
 
-export function buildFullSvg(tier, descriptors, title, genre, version, theme = "light") {
+export function buildFullSvg(tier, descriptors, title, genre, theme = "light") {
   const p = getThemePalette(theme);
   const genreInfo = GENRES.find((g) => g.value === genre) || GENRES[GENRES.length - 1];
   const shown = descriptors.slice(0, 6);
@@ -50,9 +50,8 @@ export function buildFullSvg(tier, descriptors, title, genre, version, theme = "
   <rect x="2" y="2" width="240" height="${totalHeight - 4}" rx="14" fill="${p.bg}" stroke="${p.border}" stroke-width="3"/>
   <rect x="14" y="14" width="84" height="98" rx="10" fill="${tier.color}"/>
   <text x="56" y="77" text-anchor="middle" fill="#ffffff" font-family="system-ui, -apple-system, sans-serif" font-size="${fontSize}" font-weight="800">${escapeHtml(tier.code)}</text>
-  <text x="110" y="42" fill="${p.text}" font-family="system-ui, -apple-system, sans-serif" font-size="12.5" font-weight="800" letter-spacing="1.2">RATEKIT</text>
-  <text x="110" y="64" fill="${p.subtext}" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="600">${escapeHtml(truncate(tier.labelEn, 21))}</text>
-  <text x="110" y="96" fill="${p.subtext}" font-family="system-ui, -apple-system, sans-serif" font-size="10">v${escapeHtml(truncate(version || "1.0", 16))}</text>
+  <text x="110" y="44" fill="${p.text}" font-family="system-ui, -apple-system, sans-serif" font-size="13" font-weight="800" letter-spacing="1.2">RATEKIT</text>
+  <text x="110" y="72" fill="${p.subtext}" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="600">${escapeHtml(truncate(tier.labelEn, 21))}</text>
   <rect x="14" y="${genreBarY}" width="216" height="28" rx="7" fill="${p.genreBg}" stroke="${p.genreBorder}"/>
   <g transform="translate(20, ${genreBarY + 5})" fill="none" stroke="${p.genreText}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><svg width="18" height="18" viewBox="0 0 24 24">${TABLER_ICONS[genreInfo.icon]}</svg></g>
   <text x="44" y="${genreBarY + 18}" fill="${p.genreText}" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700">GENRE: ${escapeHtml(genreInfo.shortEn)}</text>
