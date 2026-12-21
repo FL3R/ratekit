@@ -91,8 +91,10 @@ if (metaDesc) {
 }
 
 function getCurrentSvg() {
-  const { title, genre, version, finalTier, activeDescriptors } = lastCalculation;
-  return badgeMode === "mini" ? buildMiniSvg(finalTier, title, badgeTheme) : buildFullSvg(finalTier, activeDescriptors, title, genre, version, badgeTheme);
+  const { title, genre, finalTier, activeDescriptors } = lastCalculation;
+  return badgeMode === "mini"
+    ? buildMiniSvg(finalTier, title, badgeTheme)
+    : buildFullSvg(finalTier, activeDescriptors, title, genre, badgeTheme);
 }
 
 function updateResultText() {
