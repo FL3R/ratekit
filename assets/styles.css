@@ -57,6 +57,10 @@ textarea.code-box {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 /* Top navigation bar */
 .topbar {
   position: sticky;
