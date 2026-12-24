@@ -37,33 +37,184 @@
   <!-- Local font preload & stylesheet (zero external requests) -->
   <link rel="preload" as="font" type="font/woff2" href="./assets/fonts/Inter-Variable.woff2" crossorigin />
   <link rel="stylesheet" href="./assets/styles.css" />
+
+  <style>
+    /* Directory card polish scoped to catalog items */
+    .filters-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .filters-bar input[type="search"] {
+      flex: 1 1 260px;
+    }
+
+    .filters-bar select {
+      width: auto;
+      min-width: 170px;
+    }
+
+    .directory-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+    }
+
+    .game-card {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .game-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-md);
+    }
+
+    .game-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .game-title {
+      margin: 0;
+      font-size: 1.06rem;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .game-dev {
+      margin: 3px 0 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .tier-badge {
+      flex: none;
+      min-width: 44px;
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.9rem;
+      color: #ffffff;
+      background: #0f172a;
+      letter-spacing: 0.02em;
+    }
+
+    .tier-badge[data-tier="E"],
+    .tier-badge[data-tier="3+"] { background: #15803d; }
+    .tier-badge[data-tier="E10+"],
+    .tier-badge[data-tier="7+"] { background: #0369a1; }
+    .tier-badge[data-tier="T"],
+    .tier-badge[data-tier="12+"] { background: #b45309; }
+    .tier-badge[data-tier="M"],
+    .tier-badge[data-tier="16+"] { background: #c2410c; }
+    .tier-badge[data-tier="A"],
+    .tier-badge[data-tier="18+"] { background: #b91c1c; }
+
+    .game-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .meta-tag {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .game-descriptors {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .game-platforms {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .game-card-footer {
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.78rem;
+    }
+
+    .rk-hash {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: var(--muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .game-links {
+      display: inline-flex;
+      gap: 10px;
+      flex: none;
+      font-weight: 600;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 36px 20px;
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+      background: var(--surface);
+      color: var(--muted);
+    }
+  </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <a class="brand" href="./index.html">
-        <img src="./assets/logo.svg" alt="RateKit logo" class="brand-logo" width="28" height="28" />
-        <span>RateKit</span>
-      </a>
-
-      <nav class="nav-actions" aria-label="Primary navigation">
-        <a class="nav-link" href="./index.html" data-i18n="navGenerator">Generator</a>
-        <a class="nav-link active" href="./directory.html" data-i18n="navDirectory">Directory</a>
-        <a class="nav-link" id="kofiTopLink" href="https://ko-fi.com/fl3rdev" target="_blank" rel="noopener noreferrer">Ko-fi</a>
-        <button type="button" id="langToggle" class="lang-switch" aria-label="Switch language" aria-pressed="false">
+  <div class="container">
+    <header>
+      <div>
+        <div class="brand-row">
+          <div class="brand-mark" aria-hidden="true">RK</div>
+          <span class="pill" data-i18n="pill">RateKit • Open Source</span>
+        </div>
+        <h1 data-i18n="dirTitle">RateKit Directory</h1>
+        <p class="subtitle" data-i18n="dirLead">Published indie game ratings from approved GitHub submissions.</p>
+      </div>
+      <nav class="header-nav" aria-label="Primary navigation">
+        <button type="button" class="lang-btn" id="langToggle" aria-label="Switch language" aria-pressed="false">
           <span class="lang-flag" id="langFlag" aria-hidden="true"></span>
           <span id="langLabel">IT</span>
         </button>
+        <a class="nav-link" href="./index.html" data-i18n="navGenerator">Generator</a>
+        <a class="nav-link active" href="./directory.html" data-i18n="navDirectory">Directory</a>
+        <a class="nav-link primary" id="kofiTopLink" href="https://ko-fi.com/fl3rdev" target="_blank" rel="noopener noreferrer">Ko-fi</a>
       </nav>
-    </div>
-  </header>
+    </header>
 
-  <main class="container">
-    <section class="hero">
-      <h1 data-i18n="dirTitle">RateKit Directory</h1>
-      <p class="lead" data-i18n="dirLead">Published indie game ratings from approved GitHub submissions.</p>
-
-      <div class="filters">
+    <main id="mainContent">
+      <section class="filters-bar" aria-label="Catalog filters">
         <input id="searchInput" type="search" placeholder="Search title, developer, or RK-ID..." data-i18n-ph="searchPh" />
         <select id="tierFilter" aria-label="Filter by rating tier">
           <option value="" data-i18n="allTiers">All ratings</option>
@@ -73,22 +224,20 @@
           <option value="M">M</option>
           <option value="A">A</option>
         </select>
-      </div>
-    </section>
+      </section>
 
-    <section id="grid" class="directory-grid" aria-live="polite"></section>
-  </main>
+      <section id="grid" class="directory-grid" aria-live="polite"></section>
+    </main>
 
-  <footer class="footer">
-    <div class="footer-inner">
-      <span data-i18n="footerNote">Self-declared open rating system for indie games.</span>
-      <div class="footer-links">
+    <footer>
+      <div data-i18n="footerNote">Self-declared open rating system for indie games.</div>
+      <div class="support-links">
         <a id="repoFooterLink" href="https://github.com/FL3R/ratekit" target="_blank" rel="noopener noreferrer">GitHub</a>
         <a id="kofiFooterLink" href="https://ko-fi.com/fl3rdev" target="_blank" rel="noopener noreferrer">Ko-fi</a>
-        <a id="paypalFooterLink" href="https://paypal.me/fl3rdev" target="_blank" rel="noopener noreferrer">PayPal</a>
+        <a id="paypalFooterLink" href="https://www.paypal.me/fl3r" target="_blank" rel="noopener noreferrer">PayPal</a>
       </div>
-    </div>
-  </footer>
+    </footer>
+  </div>
 
   <script type="module" src="./assets/directory.js"></script>
 </body>
