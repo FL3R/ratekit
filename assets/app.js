@@ -1,11 +1,26 @@
 import { RATEKIT_CONFIG, UI, RATING_TIERS, GENRES, CATEGORIES } from "./config.js";
 import { buildMiniSvg, buildFullSvg, svgToPngBytes, createZipBlob, escapeHtml, slugify } from "./badges.js";
 
+function setHref(id, href) {
+  const el = document.getElementById(id);
+  if (el && href) el.href = href;
+}
+
+function setHtml(id, html) {
+  const el = document.getElementById(id);
+  if (el) el.innerHTML = html;
+}
+
+function setText(id, text) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = text;
+}
+
 // Wire external links configured in config.js.
-document.getElementById("kofiTopLink").href = RATEKIT_CONFIG.kofiUrl;
-document.getElementById("kofiFooterLink").href = RATEKIT_CONFIG.kofiUrl;
-document.getElementById("paypalFooterLink").href = RATEKIT_CONFIG.paypalUrl;
-document.getElementById("repoFooterLink").href = `https://github.com/${RATEKIT_CONFIG.repo}`;
+setHref("kofiTopLink", RATEKIT_CONFIG.kofiUrl);
+setHref("kofiFooterLink", RATEKIT_CONFIG.kofiUrl);
+setHref("paypalFooterLink", RATEKIT_CONFIG.paypalUrl);
+setHref("repoFooterLink", `https://github.com/${RATEKIT_CONFIG.repo}`);
 
 // Resolve initial locale: explicit ?lang= query param -> localStorage -> English default.
 function resolveInitialLang() {
@@ -40,6 +55,7 @@ const CATEGORY_ICONS = {
 
 function showToast(msg) {
   const toast = document.getElementById("toast");
+  if (!toast) return;
   toast.textContent = msg;
   toast.classList.add("show");
   setTimeout(() => toast.classList.remove("show"), 1800);
@@ -73,8 +89,11 @@ function canonicalPayloadForHash(payload) {
 }
 
 function renderForm(savedChoices = {}) {
+  const formEl = document.getElementById("ratingForm");
+  if (!formEl) return;
+
   const t = UI[lang];
-  document.getElementById("ratingForm").innerHTML = CATEGORIES.map((cat) => {
+  formEl.innerHTML = CATEGORIES.map((cat) => {
     const capTier = RATING_TIERS[cat.maxLevel];
     const catPanelId = `help-cat-${cat.id}`;
     const catIcon = CATEGORY_ICONS[cat.id] || CATEGORY_ICONS.violence;
@@ -128,9 +147,9 @@ function applyI18n() {
   }
 
   const langBtn = document.getElementById("langToggle");
-  document.getElementById("langFlag").innerHTML = FLAGS[nextLang];
-  document.getElementById("langLabel").textContent = nextLang.toUpperCase();
-  langBtn.setAttribute("aria-pressed", String(lang === "it"));
+  setHtml("langFlag", FLAGS[nextLang]);
+  setText("langLabel", nextLang.toUpperCase());
+  if (langBtn) langBtn.setAttribute("aria-pressed", String(lang === "it"));
 
   document.querySelectorAll("[data-i18n]").forEach((el) => {
     if (t[el.dataset.i18n]) el.textContent = t[el.dataset.i18n];
@@ -140,9 +159,11 @@ function applyI18n() {
   });
 
   const genreSel = document.getElementById("gameGenre");
-  const cur = genreSel.value;
-  genreSel.innerHTML = `<option value="" ${!cur ? "selected" : ""} disabled>${t.selectGenre}</option>` +
-    GENRES.map((g) => `<option value="${g.value}" ${cur === g.value ? "selected" : ""}>${g[lang]}</option>`).join("");
+  if (genreSel) {
+    const cur = genreSel.value;
+    genreSel.innerHTML = `<option value="" ${!cur ? "selected" : ""} disabled>${t.selectGenre}</option>` +
+      GENRES.map((g) => `<option value="${g.value}" ${cur === g.value ? "selected" : ""}>${g[lang]}</option>`).join("");
+  }
 
   const saved = {};
   CATEGORIES.forEach((c) => {
@@ -166,20 +187,22 @@ function updateResultText() {
   const { ratingId, genre, finalTier, peakLevel, title, activeDescriptors } = lastCalculation;
   const descriptorsEl = document.getElementById("descriptorsList");
 
-  document.getElementById("ratingIdBadge").textContent = `ID: ${ratingId}`;
-  document.getElementById("ratingGenreBadge").textContent = `${lang === "it" ? "Genere" : "Genre"}: ${genre}`;
-  document.getElementById("ratingHeading").textContent = `Rating: ${finalTier.code} — ${lang === "it" ? finalTier.labelIt : finalTier.labelEn}`;
-  document.getElementById("ratingSummary").textContent = t.summaryTpl(peakLevel, title, genre);
+  setText("ratingIdBadge", `ID: ${ratingId}`);
+  setText("ratingGenreBadge", `${lang === "it" ? "Genere" : "Genre"}: ${genre}`);
+  setText("ratingHeading", `Rating: ${finalTier.code} — ${lang === "it" ? finalTier.labelIt : finalTier.labelEn}`);
+  setText("ratingSummary", t.summaryTpl(peakLevel, title, genre));
 
   // Hide descriptor chips when no content descriptors apply.
-  if (activeDescriptors.length) {
-    descriptorsEl.innerHTML = activeDescriptors
-      .map((d) => `<span class="descriptor-chip">${escapeHtml(d.name)}</span>`)
-      .join("");
-    descriptorsEl.hidden = false;
-  } else {
-    descriptorsEl.innerHTML = "";
-    descriptorsEl.hidden = true;
+  if (descriptorsEl) {
+    if (activeDescriptors.length) {
+      descriptorsEl.innerHTML = activeDescriptors
+        .map((d) => `<span class="descriptor-chip">${escapeHtml(d.name)}</span>`)
+        .join("");
+      descriptorsEl.hidden = false;
+    } else {
+      descriptorsEl.innerHTML = "";
+      descriptorsEl.hidden = true;
+    }
   }
 }
 
@@ -188,25 +211,30 @@ function updateBadgePreview() {
   const { genre, ratingId, finalTier } = lastCalculation;
   const svg = getCurrentSvg();
 
-  document.getElementById("badgeContainer").innerHTML = svg;
-  document.getElementById("previewStage").classList.toggle("dark-stage", badgeTheme === "dark");
-  document.getElementById("svgCodeOutput").value = svg;
+  setHtml("badgeContainer", svg);
+  document.getElementById("previewStage")?.classList.toggle("dark-stage", badgeTheme === "dark");
 
-  document.getElementById("htmlCodeOutput").value =
-    `<!-- RateKit (${ratingId} | ${genre} | ${badgeMode.toUpperCase()} / ${badgeTheme.toUpperCase()}) -->\n` +
-    `<div data-ratekit="${finalTier.code}" data-rating-id="${ratingId}" data-genre="${escapeHtml(genre)}" data-variant="${badgeMode}-${badgeTheme}">\n  <strong>Rating: ${finalTier.code}</strong> — RATEKIT\n</div>`;
+  const svgOut = document.getElementById("svgCodeOutput");
+  if (svgOut) svgOut.value = svg;
+
+  const htmlOut = document.getElementById("htmlCodeOutput");
+  if (htmlOut) {
+    htmlOut.value =
+      `<!-- RateKit (${ratingId} | ${genre} | ${badgeMode.toUpperCase()} / ${badgeTheme.toUpperCase()}) -->\n` +
+      `<div data-ratekit="${finalTier.code}" data-rating-id="${ratingId}" data-genre="${escapeHtml(genre)}" data-variant="${badgeMode}-${badgeTheme}">\n  <strong>Rating: ${finalTier.code}</strong> — RATEKIT\n</div>`;
+  }
 }
 
 async function calculateRating() {
   const t = UI[lang];
-  const title = document.getElementById("gameTitle").value.trim();
-  const genre = document.getElementById("gameGenre").value;
-  const developer = document.getElementById("gameDev").value.trim() || null;
-  const version = document.getElementById("gameVersion").value.trim() || "1.0";
+  const title = document.getElementById("gameTitle")?.value.trim() || "";
+  const genre = document.getElementById("gameGenre")?.value || "";
+  const developer = document.getElementById("gameDev")?.value.trim() || null;
+  const version = document.getElementById("gameVersion")?.value.trim() || "1.0";
 
   if (!title) { alert(t.errTitle); return; }
   if (!genre) { alert(t.errGenre); return; }
-  if (!document.getElementById("selfDeclareCheck").checked) { alert(t.errDeclare); return; }
+  if (!document.getElementById("selfDeclareCheck")?.checked) { alert(t.errDeclare); return; }
 
   const categoryLevels = {};
   const activeDescriptors = [];
@@ -240,14 +268,14 @@ async function calculateRating() {
       title,
       genre,
       developer,
-      publisher: document.getElementById("gamePublisher").value.trim() || null,
+      publisher: document.getElementById("gamePublisher")?.value.trim() || null,
       version,
-      storeUrl: document.getElementById("gameStoreUrl").value.trim() || null,
-      sourceUrl: document.getElementById("gameSourceUrl").value.trim() || null,
+      storeUrl: document.getElementById("gameStoreUrl")?.value.trim() || null,
+      sourceUrl: document.getElementById("gameSourceUrl")?.value.trim() || null,
       platforms,
-      notes: document.getElementById("gameNotes").value.trim() || null
+      notes: document.getElementById("gameNotes")?.value.trim() || null
     },
-    contact: document.getElementById("gameContact").value.trim() || null,
+    contact: document.getElementById("gameContact")?.value.trim() || null,
     selfDeclared: true,
     rating: {
       code: finalTier.code,
@@ -260,24 +288,27 @@ async function calculateRating() {
       method: "sha256-canonical-v1",
       payloadSha256: ""
     },
-    _hp: document.getElementById("websiteConfirm").value.trim()
+    _hp: document.getElementById("websiteConfirm")?.value.trim() || ""
   };
 
   payload.verification.payloadSha256 = await sha256Hex(canonicalPayloadForHash(payload));
 
   lastCalculation = { title, genre, version, ratingId, finalTier, activeDescriptors, peakLevel, payload };
-  document.getElementById("jsonOutput").value = JSON.stringify(payload, null, 2);
-  document.getElementById("submitStatus").classList.remove("visible");
+  const jsonOut = document.getElementById("jsonOutput");
+  if (jsonOut) jsonOut.value = JSON.stringify(payload, null, 2);
+  document.getElementById("submitStatus")?.classList.remove("visible");
 
   updateResultText();
   updateBadgePreview();
 
   const box = document.getElementById("resultBox");
-  box.classList.add("visible");
-  box.scrollIntoView({ behavior: "smooth", block: "start" });
+  if (box) {
+    box.classList.add("visible");
+    box.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
 }
 
-document.getElementById("langToggle").addEventListener("click", () => {
+document.getElementById("langToggle")?.addEventListener("click", () => {
   lang = lang === "en" ? "it" : "en";
   localStorage.setItem("ratekit_lang", lang);
   applyI18n();
@@ -288,49 +319,52 @@ const modeFullBtn = document.getElementById("modeFullBtn");
 const themeLightBtn = document.getElementById("themeLightBtn");
 const themeDarkBtn = document.getElementById("themeDarkBtn");
 
-modeMiniBtn.addEventListener("click", () => {
+modeMiniBtn?.addEventListener("click", () => {
   badgeMode = "mini";
   modeMiniBtn.classList.add("active");
-  modeFullBtn.classList.remove("active");
+  modeFullBtn?.classList.remove("active");
   updateBadgePreview();
 });
 
-modeFullBtn.addEventListener("click", () => {
+modeFullBtn?.addEventListener("click", () => {
   badgeMode = "full";
   modeFullBtn.classList.add("active");
-  modeMiniBtn.classList.remove("active");
+  modeMiniBtn?.classList.remove("active");
   updateBadgePreview();
 });
 
-themeLightBtn.addEventListener("click", () => {
+themeLightBtn?.addEventListener("click", () => {
   badgeTheme = "light";
   themeLightBtn.classList.add("active");
-  themeDarkBtn.classList.remove("active");
+  themeDarkBtn?.classList.remove("active");
   updateBadgePreview();
 });
 
-themeDarkBtn.addEventListener("click", () => {
+themeDarkBtn?.addEventListener("click", () => {
   badgeTheme = "dark";
   themeDarkBtn.classList.add("active");
-  themeLightBtn.classList.remove("active");
+  themeLightBtn?.classList.remove("active");
   updateBadgePreview();
 });
 
-document.getElementById("calcBtn").addEventListener("click", calculateRating);
+document.getElementById("calcBtn")?.addEventListener("click", calculateRating);
 
-document.getElementById("resetBtn").addEventListener("click", () => {
+document.getElementById("resetBtn")?.addEventListener("click", () => {
   ["gameTitle", "gameDev", "gameStoreUrl", "gamePublisher", "gameSourceUrl", "gameContact", "gameNotes", "websiteConfirm"].forEach((id) => {
-    document.getElementById(id).value = "";
+    const el = document.getElementById(id);
+    if (el) el.value = "";
   });
-  document.getElementById("gameGenre").selectedIndex = 0;
-  document.getElementById("gameVersion").value = "1.0";
+  const genreSel = document.getElementById("gameGenre");
+  if (genreSel) genreSel.selectedIndex = 0;
+  const verEl = document.getElementById("gameVersion");
+  if (verEl) verEl.value = "1.0";
   document.querySelectorAll("#platformsGroup input").forEach((cb) => { cb.checked = false; });
   lastCalculation = null;
   renderForm();
-  document.getElementById("resultBox").classList.remove("visible");
+  document.getElementById("resultBox")?.classList.remove("visible");
 });
 
-document.getElementById("downloadKitBtn").addEventListener("click", async () => {
+document.getElementById("downloadKitBtn")?.addEventListener("click", async () => {
   if (!lastCalculation) return;
   const { title, genre, finalTier, activeDescriptors, payload } = lastCalculation;
 
@@ -361,13 +395,13 @@ document.getElementById("downloadKitBtn").addEventListener("click", async () => 
   triggerDownload(zipBlob, `ratekit-${slugify(title)}.zip`);
 });
 
-document.getElementById("downloadSingleSvgBtn").addEventListener("click", () => {
+document.getElementById("downloadSingleSvgBtn")?.addEventListener("click", () => {
   if (!lastCalculation) return;
   const blob = new Blob([getCurrentSvg()], { type: "image/svg+xml;charset=utf-8" });
   triggerDownload(blob, `ratekit-${badgeMode}-${badgeTheme}-${slugify(lastCalculation.title)}.svg`);
 });
 
-document.getElementById("downloadSinglePngBtn").addEventListener("click", async () => {
+document.getElementById("downloadSinglePngBtn")?.addEventListener("click", async () => {
   if (!lastCalculation) return;
   const pngBytes = await svgToPngBytes(getCurrentSvg(), 2);
   triggerDownload(new Blob([pngBytes], { type: "image/png" }), `ratekit-${badgeMode}-${badgeTheme}-${slugify(lastCalculation.title)}.png`);
@@ -380,7 +414,7 @@ document.querySelectorAll(".mini-copy").forEach((btn) => {
   });
 });
 
-document.getElementById("submitDbBtn").addEventListener("click", () => {
+document.getElementById("submitDbBtn")?.addEventListener("click", () => {
   if (!lastCalculation || lastCalculation.payload._hp) return;
   const t = UI[lang];
   const { ratingId, title, genre, finalTier, payload } = lastCalculation;
@@ -389,14 +423,18 @@ document.getElementById("submitDbBtn").addEventListener("click", () => {
 
   const statusEl = document.getElementById("submitStatus");
   if (url.length > 7800) {
-    statusEl.textContent = t.issueTooLong;
-    statusEl.classList.add("visible");
+    if (statusEl) {
+      statusEl.textContent = t.issueTooLong;
+      statusEl.classList.add("visible");
+    }
     return;
   }
 
   window.open(url, "_blank", "noopener,noreferrer");
-  statusEl.textContent = t.issueOpened(ratingId);
-  statusEl.classList.add("visible");
+  if (statusEl) {
+    statusEl.textContent = t.issueOpened(ratingId);
+    statusEl.classList.add("visible");
+  }
 });
 
 applyI18n();
