@@ -121,13 +121,6 @@ function renderForm(savedChoices = {}) {
       <div class="options">${optionsHtml}</div>
     </section>`;
   }).join("");
-
-  document.querySelectorAll(".help-btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const panel = document.getElementById(btn.dataset.help);
-      if (panel) btn.setAttribute("aria-expanded", String(panel.classList.toggle("open")));
-    });
-  });
 }
 
 function applyI18n() {
@@ -308,6 +301,15 @@ async function calculateRating() {
   }
 }
 
+document.getElementById("ratingForm")?.addEventListener("click", (e) => {
+  const btn = e.target.closest(".help-btn");
+  if (!btn) return;
+  const panel = document.getElementById(btn.dataset.help);
+  if (!panel) return;
+  const isOpen = panel.classList.toggle("open");
+  btn.setAttribute("aria-expanded", String(isOpen));
+});
+
 document.getElementById("langToggle")?.addEventListener("click", () => {
   lang = lang === "en" ? "it" : "en";
   localStorage.setItem("ratekit_lang", lang);
@@ -319,31 +321,34 @@ const modeFullBtn = document.getElementById("modeFullBtn");
 const themeLightBtn = document.getElementById("themeLightBtn");
 const themeDarkBtn = document.getElementById("themeDarkBtn");
 
+function syncToggleButtons() {
+  modeMiniBtn?.classList.toggle("active", badgeMode === "mini");
+  modeFullBtn?.classList.toggle("active", badgeMode === "full");
+  themeLightBtn?.classList.toggle("active", badgeTheme === "light");
+  themeDarkBtn?.classList.toggle("active", badgeTheme === "dark");
+}
+
 modeMiniBtn?.addEventListener("click", () => {
   badgeMode = "mini";
-  modeMiniBtn.classList.add("active");
-  modeFullBtn?.classList.remove("active");
+  syncToggleButtons();
   updateBadgePreview();
 });
 
 modeFullBtn?.addEventListener("click", () => {
   badgeMode = "full";
-  modeFullBtn.classList.add("active");
-  modeMiniBtn?.classList.remove("active");
+  syncToggleButtons();
   updateBadgePreview();
 });
 
 themeLightBtn?.addEventListener("click", () => {
   badgeTheme = "light";
-  themeLightBtn.classList.add("active");
-  themeDarkBtn?.classList.remove("active");
+  syncToggleButtons();
   updateBadgePreview();
 });
 
 themeDarkBtn?.addEventListener("click", () => {
   badgeTheme = "dark";
-  themeDarkBtn.classList.add("active");
-  themeLightBtn?.classList.remove("active");
+  syncToggleButtons();
   updateBadgePreview();
 });
 
@@ -408,9 +413,18 @@ document.getElementById("downloadSinglePngBtn")?.addEventListener("click", async
 });
 
 document.querySelectorAll(".mini-copy").forEach((btn) => {
-  btn.addEventListener("click", () => {
+  btn.addEventListener("click", async () => {
     const el = document.getElementById(btn.dataset.target);
-    if (el?.value) navigator.clipboard.writeText(el.value).then(() => showToast(UI[lang].copied));
+    const val = el?.value ?? "";
+    if (!val) return;
+    try {
+      await navigator.clipboard.writeText(val);
+      showToast(UI[lang].copied);
+    } catch {
+      if (typeof el.select === "function") el.select();
+      document.execCommand("copy");
+      showToast(UI[lang].copied);
+    }
   });
 });
 
@@ -437,4 +451,5 @@ document.getElementById("submitDbBtn")?.addEventListener("click", () => {
   }
 });
 
+syncToggleButtons();
 applyI18n();
